@@ -1,0 +1,20 @@
+{
+  "name": "tisinday-exchange",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n BACK,FRONT -c cyan,magenta \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "npm run dev --workspace=packages/backend",
+    "dev:frontend": "npm run dev --workspace=packages/frontend",
+    "build": "npm run build --workspaces",
+    "prisma:generate": "npm run prisma:generate --workspace=packages/backend",
+    "prisma:migrate": "npm run prisma:migrate --workspace=packages/backend",
+    "prisma:studio": "npm run prisma:studio --workspace=packages/backend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

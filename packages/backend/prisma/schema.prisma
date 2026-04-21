@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  username          String    @unique
+  password          String
+  role              UserRole  @default(USER)  // AJOUTER
+  twoFactorSecret   String?
+  twoFactorEnabled  Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  wallets           Wallet[]
+  transactions      Transaction[]
+  orders            Order[]
+  sessions          Session[]
+  mobileMoneyTransactions MobileMoneyTransaction[]
+}
+
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Wallet {
+  id        String   @id @default(uuid())
+  userId    String
+  currency  String
+  balance   Float    @default(0)
+  locked    Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, currency])
+}
+
+model Transaction {
+  id            String            @id @default(uuid())
+  userId        String
+  type          TransactionType
+  currency      String
+  amount        Float
+  fee           Float             @default(0)
+  status        TransactionStatus @default(PENDING)
+  txHash        String?
+  metadata      Json?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  userId        String
+  type          OrderType
+  orderType     OrderKind
+  baseCurrency  String
+  quoteCurrency String
+  amount        Float
+  filled        Float       @default(0)
+  price         Float?
+  status        OrderStatus @default(OPEN)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MarketPrice {
+  id            String   @id @default(uuid())
+  baseCurrency  String
+  quoteCurrency String
+  price         Float
+  volume24h     Float    @default(0)
+  change24h     Float    @default(0)
+  updatedAt     DateTime @updatedAt
+  
+  @@unique([baseCurrency, quoteCurrency])
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRADE
+  FEE
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum OrderType {
+  BUY
+  SELL
+}
+
+enum OrderKind {
+  MARKET
+  LIMIT
+}
+
+enum OrderStatus {
+  OPEN
+  PARTIALLY_FILLED
+  FILLED
+  CANCELLED
+}
+
+
+model MobileMoneyTransaction {
+  id              String                    @id @default(uuid())
+  userId          String
+  type            MobileMoneyType
+  provider        MobileMoneyProvider
+  amount          Float
+  cryptoAmount    Float
+  cryptoCurrency  String
+  phoneNumber     String
+  
+  // NOUVEAUX CHAMPS
+  cryptoAddress   String?                   // Adresse du wallet utilisateur (pour deposit)
+  walletType      String?                   // Type de wallet (Binance, Trust Wallet, etc.)
+  txHash          String?                   // Hash de transaction blockchain (pour withdrawal)
+  
+  status          MobileMoneyStatus         @default(PENDING)
+  referenceNumber String?                   @unique
+  proofImage      String?
+  adminNotes      String?
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+  
+  user            User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Ajouter un nouveau modèle pour les adresses Tisinday
+
+model TisindayAddress {
+  id             String   @id @default(uuid())
+  cryptoCurrency String
+  address        String
+  network        String?  // Ex: TRC20, ERC20, BEP20
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  
+  @@unique([cryptoCurrency, network])
+}
+
+model MobileMoneyAccount {
+  id          String              @id @default(uuid())
+  provider    MobileMoneyProvider
+  phoneNumber String
+  accountName String
+  isActive    Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  
+  @@unique([provider, phoneNumber])
+}
+
+model ExchangeRate {
+  id             String   @id @default(uuid())
+  cryptoCurrency String
+  rateInMGA      Float
+  updatedAt      DateTime @updatedAt
+  
+  @@unique([cryptoCurrency])
+}
+
+enum MobileMoneyType {
+  DEPOSIT
+  WITHDRAWAL
+}
+
+enum MobileMoneyProvider {
+  MVOLA
+  ORANGE_MONEY
+  AIRTEL_MONEY
+}
+
+enum MobileMoneyStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  COMPLETED
+  REJECTED
+  CANCELLED
+}

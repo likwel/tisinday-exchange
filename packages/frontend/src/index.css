@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* ── scroll-container : responsive max-height ── */
+.scroll-container {
+  max-height: none;
+  overflow-y: visible;
+}
+
+@media (min-width: 768px) {
+  .scroll-container {
+    max-height: 550px;
+    overflow-y: auto;
+  }
+}
+
+/* ── Scrollbar stylée — desktop uniquement ── */
+@media (min-width: 768px) {
+
+  .scrollbar-thin::-webkit-scrollbar        { width: 5px; }
+  .scrollbar-thin::-webkit-scrollbar-track  { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb  {
+    background: #334155;
+    border-radius: 999px;
+    transition: background 0.2s;
+  }
+  .scrollbar-thin:hover::-webkit-scrollbar-thumb { background: #22c55e; }
+
+  .scrollbar-slate::-webkit-scrollbar-thumb { background: #475569; }
+  .scrollbar-green::-webkit-scrollbar-thumb { background: #22c55e; }
+
+  .scrollbar-hover::-webkit-scrollbar-thumb             { background: transparent; }
+  .scrollbar-hover:hover::-webkit-scrollbar-thumb       { background: #334155; }
+  .scrollbar-hover:hover::-webkit-scrollbar-thumb:hover { background: #22c55e; }
+
+  .scrollbar-thin  { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+  .scrollbar-hover { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .scrollbar-hover:hover { scrollbar-color: #334155 transparent; }
+}
+
+/* ── Mobile (< 768px) : tout masqué ── */
+@media (max-width: 767px) {
+  .scrollbar-thin,
+  .scrollbar-hover,
+  .scrollbar-slate,
+  .scrollbar-green {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-thin::-webkit-scrollbar,
+  .scrollbar-hover::-webkit-scrollbar,
+  .scrollbar-slate::-webkit-scrollbar,
+  .scrollbar-green::-webkit-scrollbar {
+    display: none;
+  }
+}
